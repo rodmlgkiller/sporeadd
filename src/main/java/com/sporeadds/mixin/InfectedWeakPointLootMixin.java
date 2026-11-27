@@ -2,6 +2,7 @@ package com.sporeadds.mixin;
 
 import com.Harbinger.Spore.Sentities.BaseEntities.Infected;
 import com.sporeadds.sporeaddsmod.combat.WeakPointKillTracker;
+import com.sporeadds.sporeaddsmod.config.ScientistConfig;
 import com.sporeadds.sporeaddsmod.research.PrestigeManager;
 import com.sporeadds.sporeaddsmod.research.TrackedEntities;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -25,10 +26,10 @@ import java.util.UUID;
 @Mixin(Infected.class)
 public abstract class InfectedWeakPointLootMixin {
 
-    @Shadow
+    @Shadow(remap = false)
     public abstract List<? extends String> getDropList();
 
-    @Inject(method = "m_7472_", at = @At("HEAD"), cancellable = true, remap = false)
+    @Inject(method = "dropCustomDeathLoot(Lnet/minecraft/world/damagesource/DamageSource;IZ)V", at = @At("HEAD"), cancellable = true)
     private void sporeadd$injectDoubleLoot(DamageSource source, int val, boolean bool, CallbackInfo ci) {
         Infected self = (Infected)(Object)this;
         List<? extends String> original = self.getDropList();
@@ -70,8 +71,10 @@ public abstract class InfectedWeakPointLootMixin {
             return entry;
         }
         try {
-            int min = Integer.parseUnsignedInt(parts[2]) * 2;
-            int max = Integer.parseUnsignedInt(parts[3]) * 2;
+            // scientist.prestige.loot_multiplier (default 2.0 = double loot)
+            double multiplier = ScientistConfig.prestigeLootMultiplier();
+            int min = (int) Math.round(Integer.parseUnsignedInt(parts[2]) * multiplier);
+            int max = (int) Math.round(Integer.parseUnsignedInt(parts[3]) * multiplier);
             return parts[0] + "|" + parts[1] + "|" + min + "|" + max;
         } catch (NumberFormatException e) {
             return entry;

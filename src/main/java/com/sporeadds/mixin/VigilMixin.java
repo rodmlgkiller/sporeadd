@@ -30,7 +30,7 @@ public abstract class VigilMixin {
     @Shadow(remap = false)
     private Vigil vigil;
 
-    @Inject(method = "m_8037_()V", at = @At("TAIL"), remap = false)
+    @Inject(method = "tick()V", at = @At("TAIL"))
     private void onWatchTargetGoatStart(CallbackInfo ci) {
         try {
             if (this.vigil == null || this.vigil.level().isClientSide) return;
@@ -52,7 +52,8 @@ public abstract class VigilMixin {
 
                 final boolean[] isLevel7 = {false};
                 onlinePlayer.getCapability(PlayerLevelProvider.PLAYER_LVL).ifPresent(levelCap -> {
-                    if (levelCap.getLevel() >= 7) {
+                    // Default 7; configurable: kommandant_abilities_advanced.power_11_vigil.sighting_alert_min_level
+                    if (levelCap.getLevel() >= com.sporeadds.sporeaddsmod.config.KommandantAdvancedConfig.VIGIL_ALERT_MIN_LEVEL.get()) {
                         isLevel7[0] = true;
                     }
                 });
