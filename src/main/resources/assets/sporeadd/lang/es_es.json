@@ -1249,5 +1249,16 @@
   "item.sporeadd.gluttonous_biomass_helmet": "Casco de biomasa glotona",
   "item.sporeadd.gluttonous_biomass_chestplate": "Pechera de biomasa glotona",
   "item.sporeadd.gluttonous_biomass_leggings": "Grebas de biomasa glotona",
-  "item.sporeadd.gluttonous_biomass_boots": "Botas de biomasa glotona"
+  "item.sporeadd.gluttonous_biomass_boots": "Botas de biomasa glotona",
+  "gui.sporeadd.eyes.title": "Ojos de Kommandant",
+  "gui.sporeadd.eyes.button": "Personalizar ojos",
+  "gui.sporeadd.eyes.base": "Base",
+  "gui.sporeadd.eyes.glow": "Brillo",
+  "gui.sporeadd.eyes.base_n": "Base %s",
+  "gui.sporeadd.eyes.glow_n": "Brillo %s",
+  "gui.sporeadd.eyes.view_face": "Vista: cara",
+  "gui.sporeadd.eyes.view_body": "Vista: cuerpo",
+  "gui.sporeadd.eyes.helmet_shown": "Casco: sí",
+  "gui.sporeadd.eyes.helmet_hidden": "Casco: no",
+  "gui.sporeadd.eyes.drag": "Arrastra el avatar para girarlo"
 }

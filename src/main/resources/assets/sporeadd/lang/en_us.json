@@ -1250,5 +1250,16 @@
   "item.sporeadd.gluttonous_biomass_helmet": "Gluttonous Biomass Helmet",
   "item.sporeadd.gluttonous_biomass_chestplate": "Gluttonous Biomass Chestplate",
   "item.sporeadd.gluttonous_biomass_leggings": "Gluttonous Biomass Leggings",
-  "item.sporeadd.gluttonous_biomass_boots": "Gluttonous Biomass Boots"
+  "item.sporeadd.gluttonous_biomass_boots": "Gluttonous Biomass Boots",
+  "gui.sporeadd.eyes.title": "Kommandant Eyes",
+  "gui.sporeadd.eyes.button": "Customize eyes",
+  "gui.sporeadd.eyes.base": "Base",
+  "gui.sporeadd.eyes.glow": "Glow",
+  "gui.sporeadd.eyes.base_n": "Base %s",
+  "gui.sporeadd.eyes.glow_n": "Glow %s",
+  "gui.sporeadd.eyes.view_face": "View: face",
+  "gui.sporeadd.eyes.view_body": "View: body",
+  "gui.sporeadd.eyes.helmet_shown": "Helmet: on",
+  "gui.sporeadd.eyes.helmet_hidden": "Helmet: off",
+  "gui.sporeadd.eyes.drag": "Drag the avatar to turn it"
 }

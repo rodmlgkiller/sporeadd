@@ -38,6 +38,7 @@ public class SporeAbilitySelector extends Screen {
     private final boolean[] unlocked = new boolean[14];
     private static SporeAbilitySelector instance;
     private List<AbilityButtonArea> abilities = new ArrayList<>();
+    private EyeVisualizerScreen.Portrait portrait;
 
     // CONFIGURACIÓN DE ESCALA FIJA
     private static final float FIXED_SCALE = 2.0f;
@@ -153,6 +154,11 @@ public class SporeAbilitySelector extends Screen {
         }
 
         this.abilities.forEach(this::addRenderableWidget);
+
+        // The player's face with its eyes, to the right of the first row (kept on screen): opens the eye visualizer.
+        int size = EyeVisualizerScreen.Portrait.SIZE;
+        portrait = addRenderableWidget(new EyeVisualizerScreen.Portrait(
+                Math.min(x + spriteW + 4, (int) (screenW / FIXED_SCALE) - size - 4), Math.max(y + 35 * 2, 4)));
     }
 
     private void sendAbilityPacket(int abilityNumber) {
@@ -1041,6 +1047,8 @@ public class SporeAbilitySelector extends Screen {
         if (AbilityHovered != 0) {
             List<Component> tooltipLines = getAbilityDescription(AbilityHovered);
             guiGraphics.renderTooltip(this.font, tooltipLines, Optional.empty(), mX, mY);
+        } else if (portrait != null && portrait.isHovered()) {
+            guiGraphics.renderTooltip(this.font, Component.translatable("gui.sporeadd.eyes.button"), mX, mY);
         }
 
         guiGraphics.pose().popPose();

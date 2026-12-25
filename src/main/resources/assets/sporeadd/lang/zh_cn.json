@@ -1209,5 +1209,16 @@
   "item.sporeadd.gluttonous_biomass_helmet": "饕餮生物质头盔",
   "item.sporeadd.gluttonous_biomass_chestplate": "饕餮生物质胸甲",
   "item.sporeadd.gluttonous_biomass_leggings": "饕餮生物质护腿",
-  "item.sporeadd.gluttonous_biomass_boots": "饕餮生物质靴子"
+  "item.sporeadd.gluttonous_biomass_boots": "饕餮生物质靴子",
+  "gui.sporeadd.eyes.title": "指挥官之眼",
+  "gui.sporeadd.eyes.button": "自定义眼睛",
+  "gui.sporeadd.eyes.base": "底色",
+  "gui.sporeadd.eyes.glow": "发光",
+  "gui.sporeadd.eyes.base_n": "底色 %s",
+  "gui.sporeadd.eyes.glow_n": "发光 %s",
+  "gui.sporeadd.eyes.view_face": "视图：面部",
+  "gui.sporeadd.eyes.view_body": "视图：全身",
+  "gui.sporeadd.eyes.helmet_shown": "头盔：显示",
+  "gui.sporeadd.eyes.helmet_hidden": "头盔：隐藏",
+  "gui.sporeadd.eyes.drag": "拖动角色即可旋转"
 }

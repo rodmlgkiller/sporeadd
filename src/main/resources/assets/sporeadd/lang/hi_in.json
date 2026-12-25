@@ -1209,5 +1209,16 @@
   "item.sporeadd.gluttonous_biomass_helmet": "पेटू बायोमास हेलमेट",
   "item.sporeadd.gluttonous_biomass_chestplate": "पेटू बायोमास चेस्टप्लेट",
   "item.sporeadd.gluttonous_biomass_leggings": "पेटू बायोमास लेगिंग्स",
-  "item.sporeadd.gluttonous_biomass_boots": "पेटू बायोमास बूट्स"
+  "item.sporeadd.gluttonous_biomass_boots": "पेटू बायोमास बूट्स",
+  "gui.sporeadd.eyes.title": "Kommandant की आँखें",
+  "gui.sporeadd.eyes.button": "आँखें बदलें",
+  "gui.sporeadd.eyes.base": "बेस",
+  "gui.sporeadd.eyes.glow": "चमक",
+  "gui.sporeadd.eyes.base_n": "बेस %s",
+  "gui.sporeadd.eyes.glow_n": "चमक %s",
+  "gui.sporeadd.eyes.view_face": "दृश्य: चेहरा",
+  "gui.sporeadd.eyes.view_body": "दृश्य: शरीर",
+  "gui.sporeadd.eyes.helmet_shown": "हेलमेट: चालू",
+  "gui.sporeadd.eyes.helmet_hidden": "हेलमेट: बंद",
+  "gui.sporeadd.eyes.drag": "घुमाने के लिए अवतार को खींचें"
 }

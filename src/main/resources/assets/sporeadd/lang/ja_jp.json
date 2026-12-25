@@ -1209,5 +1209,16 @@
   "item.sporeadd.gluttonous_biomass_helmet": "大食バイオマスのヘルメット",
   "item.sporeadd.gluttonous_biomass_chestplate": "大食バイオマスのチェストプレート",
   "item.sporeadd.gluttonous_biomass_leggings": "大食バイオマスのレギンス",
-  "item.sporeadd.gluttonous_biomass_boots": "大食バイオマスのブーツ"
+  "item.sporeadd.gluttonous_biomass_boots": "大食バイオマスのブーツ",
+  "gui.sporeadd.eyes.title": "コマンダントの目",
+  "gui.sporeadd.eyes.button": "目をカスタマイズ",
+  "gui.sporeadd.eyes.base": "ベース",
+  "gui.sporeadd.eyes.glow": "発光",
+  "gui.sporeadd.eyes.base_n": "ベース %s",
+  "gui.sporeadd.eyes.glow_n": "発光 %s",
+  "gui.sporeadd.eyes.view_face": "表示: 顔",
+  "gui.sporeadd.eyes.view_body": "表示: 全身",
+  "gui.sporeadd.eyes.helmet_shown": "ヘルメット: あり",
+  "gui.sporeadd.eyes.helmet_hidden": "ヘルメット: なし",
+  "gui.sporeadd.eyes.drag": "アバターをドラッグして回転"
 }

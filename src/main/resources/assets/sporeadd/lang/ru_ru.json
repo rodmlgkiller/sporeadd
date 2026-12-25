@@ -1209,5 +1209,16 @@
   "item.sporeadd.gluttonous_biomass_helmet": "Шлем из прожорливой биомассы",
   "item.sporeadd.gluttonous_biomass_chestplate": "Нагрудник из прожорливой биомассы",
   "item.sporeadd.gluttonous_biomass_leggings": "Поножи из прожорливой биомассы",
-  "item.sporeadd.gluttonous_biomass_boots": "Ботинки из прожорливой биомассы"
+  "item.sporeadd.gluttonous_biomass_boots": "Ботинки из прожорливой биомассы",
+  "gui.sporeadd.eyes.title": "Глаза Командира",
+  "gui.sporeadd.eyes.button": "Настроить глаза",
+  "gui.sporeadd.eyes.base": "Основа",
+  "gui.sporeadd.eyes.glow": "Свечение",
+  "gui.sporeadd.eyes.base_n": "Основа %s",
+  "gui.sporeadd.eyes.glow_n": "Свечение %s",
+  "gui.sporeadd.eyes.view_face": "Вид: лицо",
+  "gui.sporeadd.eyes.view_body": "Вид: тело",
+  "gui.sporeadd.eyes.helmet_shown": "Шлем: да",
+  "gui.sporeadd.eyes.helmet_hidden": "Шлем: нет",
+  "gui.sporeadd.eyes.drag": "Тяните аватар, чтобы повернуть"
 }
