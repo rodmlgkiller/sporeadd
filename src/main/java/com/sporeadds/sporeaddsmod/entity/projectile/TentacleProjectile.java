@@ -79,6 +79,11 @@ public class TentacleProjectile extends AbstractArrow {
         this.entityData.set(DAMAGE, value);
     }
 
+    /** It has hit something or is on its way back, instead of flying out. */
+    public boolean hasBeenShot() {
+        return this.entityData.get(SHOT);
+    }
+
     public void setTentacleSlot(int slot) {
         this.entityData.set(TENTACLE_SLOT, slot);
     }
@@ -602,11 +607,6 @@ public class TentacleProjectile extends AbstractArrow {
             return null;
         }
 
-        double x = target.getX();
-        double y = target.getY() + (target.getBbHeight() * 0.5D) - 0.45D;
-        double z = target.getZ();
-
-        tentacle.moveTo(x, y, z, target.getYRot(), target.getXRot());
         tentacle.setAttachedTargetId(target.getId());
 
         if (owner != null) {
@@ -615,6 +615,8 @@ public class TentacleProjectile extends AbstractArrow {
         }
 
         applyTentacleBaseScale(tentacle, target);
+        double y = target.getY() + (target.getBbHeight() - tentacle.getBbHeight()) * 0.5D;
+        tentacle.moveTo(target.getX(), y, target.getZ(), target.getYRot(), target.getXRot());
         this.level().addFreshEntity(tentacle);
         return tentacle;
     }

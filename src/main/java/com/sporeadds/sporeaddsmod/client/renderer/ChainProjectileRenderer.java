@@ -15,8 +15,6 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
-import virtuoel.pehkui.api.ScaleData;
-import virtuoel.pehkui.api.ScaleTypes;
 
 public class ChainProjectileRenderer extends EntityRenderer<ChainProjectileEntity> {
 
@@ -37,9 +35,12 @@ public class ChainProjectileRenderer extends EntityRenderer<ChainProjectileEntit
         Entity owner = entity.getOwner();
         if (owner != null) {
             poseStack.pushPose();
+            // Everything below is placed in world space: undo Pehkui's scale, and let only the thickness follow it.
+            float scale = PehkuiPose.width(entity, partialTicks);
+            PehkuiPose.undo(poseStack, entity, partialTicks);
 
             if (entity.shakeTimer > 0) {
-                float shakeIntensity = 0.15F;
+                float shakeIntensity = 0.15F * scale;
                 float shakeX = (entity.level().random.nextFloat() - 0.5F) * shakeIntensity;
                 float shakeY = (entity.level().random.nextFloat() - 0.5F) * shakeIntensity;
                 float shakeZ = (entity.level().random.nextFloat() - 0.5F) * shakeIntensity;
@@ -50,13 +51,7 @@ public class ChainProjectileRenderer extends EntityRenderer<ChainProjectileEntit
             Entity target = attached ? entity.level().getEntity(entity.getTargetId()) : null;
 
             Vec3 projPos = entity.getPosition(partialTicks);
-            Vec3 rawStartPos = owner.getPosition(partialTicks).add(0.0D, owner.getBbHeight() * 0.5D, 0.0D);
-            Vec3 startPos = rawStartPos;
-
-            double ownerScale = getEffectiveScale(owner);
-            if (Math.abs(ownerScale - 1.0D) > 0.001D) {
-                startPos = getCompensatedAnchorPosition(rawStartPos, projPos, owner);
-            }
+            Vec3 startPos = owner.getPosition(partialTicks).add(0.0D, owner.getBbHeight() * 0.5D, 0.0D);
 
             Vec3 endPos = projPos.add(0.0D, entity.getBbHeight() * 0.5D, 0.0D);
             if (attached && target != null) {
@@ -67,17 +62,17 @@ public class ChainProjectileRenderer extends EntityRenderer<ChainProjectileEntit
             Vec3 endRel = endPos.subtract(projPos);
 
             VertexConsumer mainChainConsumer = buffer.getBuffer(RenderType.entityCutoutNoCull(VANILLA_CHAIN_TEXTURE));
-            drawMainChain(poseStack, mainChainConsumer, startRel, endRel, packedLight);
+            drawMainChain(poseStack, mainChainConsumer, startRel, endRel, packedLight, scale);
 
             if (!attached) {
                 VertexConsumer hookConsumer = buffer.getBuffer(RenderType.entityCutoutNoCull(HOOK_TEXTURE));
-                drawHookAtTip(poseStack, hookConsumer, startRel, endRel, packedLight);
+                drawHookAtTip(poseStack, hookConsumer, startRel, endRel, packedLight, scale);
             }
 
             if (attached && target != null) {
                 VertexConsumer wrappedChainConsumer = buffer.getBuffer(RenderType.entityCutoutNoCull(MOD_CHAIN_TEXTURE));
-                drawWrappedChains(poseStack, wrappedChainConsumer, owner, projPos, partialTicks, packedLight, true);
-                drawWrappedChains(poseStack, wrappedChainConsumer, target, projPos, partialTicks, packedLight, false);
+                drawWrappedChains(poseStack, wrappedChainConsumer, owner, projPos, partialTicks, packedLight, scale);
+                drawWrappedChains(poseStack, wrappedChainConsumer, target, projPos, partialTicks, packedLight, scale);
             }
 
             poseStack.popPose();
@@ -86,53 +81,7 @@ public class ChainProjectileRenderer extends EntityRenderer<ChainProjectileEntit
         super.render(entity, entityYaw, partialTicks, poseStack, buffer, packedLight);
     }
 
-    private Vec3 getCompensatedAnchorPosition(Vec3 anchorWorld, Vec3 projectileWorld, Entity owner) {
-        double distance = anchorWorld.distanceTo(projectileWorld);
-        Vec3 toProjectile = projectileWorld.subtract(anchorWorld);
-
-        if (toProjectile.lengthSqr() < 1.0E-6D) {
-            return anchorWorld;
-        }
-
-        double ownerScale = getEffectiveScale(owner);
-        double compensationRatio = getCompensationRatioFromScale(ownerScale);
-        Vec3 dir = toProjectile.normalize();
-        double compensation = distance * compensationRatio;
-
-        return anchorWorld.add(dir.scale(compensation));
-    }
-
-    private double getCompensationRatioFromScale(double scale) {
-        if (scale <= 1.5D) {
-            double x = scale - 1.0D;
-            return 1.01668492D * x - 0.99113413D * x * x + 0.58265762D * x * x * x;
-        } else {
-            double s15 = 1.5D, v15 = 0.33339113D;
-            double s16 = 1.6D, v16 = 0.376D;
-            double s17 = 1.7D, v17 = 0.41D;
-            double s18 = 1.8D, v18 = 0.444D;
-            double s19 = 1.9D, v19 = 0.475D;
-            double s20 = 2.0D, v20 = 0.5D;
-
-            if (scale <= s16) return lerp(s15, v15, s16, v16, scale);
-            if (scale <= s17) return lerp(s16, v16, s17, v17, scale);
-            if (scale <= s18) return lerp(s17, v17, s18, v18, scale);
-            if (scale <= s19) return lerp(s18, v18, s19, v19, scale);
-            return lerp(s19, v19, s20, v20, scale);
-        }
-    }
-
-    private double lerp(double x0, double y0, double x1, double y1, double x) {
-        double t = (x - x0) / (x1 - x0);
-        return y0 + (y1 - y0) * t;
-    }
-
-    private double getEffectiveScale(Entity owner) {
-        ScaleData scaleData = ScaleTypes.BASE.getScaleData(owner);
-        return scaleData.getScale();
-    }
-
-    private void drawMainChain(PoseStack poseStack, VertexConsumer vertexConsumer, Vec3 start, Vec3 end, int packedLight) {
+    private void drawMainChain(PoseStack poseStack, VertexConsumer vertexConsumer, Vec3 start, Vec3 end, int packedLight, float scale) {
         poseStack.pushPose();
         poseStack.translate(start.x, start.y, start.z);
 
@@ -149,25 +98,26 @@ public class ChainProjectileRenderer extends EntityRenderer<ChainProjectileEntit
 
         PoseStack.Pose matrix = poseStack.last();
 
-        float w = 0.25F;
-        float offsetX = 0.15F;
-        float offsetY = 0.15F;
+        float w = 0.25F * scale;
+        float offsetX = 0.15F * scale;
+        float offsetY = 0.15F * scale;
         float uvOffsetZ = 0.5F;
+        float tiles = distance / scale;
 
         vertex(vertexConsumer, matrix, 0.0F, -w + offsetY, 0.0F, 0.0F, 0.0F, packedLight, 1, 0, 0);
         vertex(vertexConsumer, matrix, 0.0F,  w + offsetY, 0.0F, 1.0F, 0.0F, packedLight, 1, 0, 0);
-        vertex(vertexConsumer, matrix, 0.0F,  w + offsetY, distance, 1.0F, distance, packedLight, 1, 0, 0);
-        vertex(vertexConsumer, matrix, 0.0F, -w + offsetY, distance, 0.0F, distance, packedLight, 1, 0, 0);
+        vertex(vertexConsumer, matrix, 0.0F,  w + offsetY, distance, 1.0F, tiles, packedLight, 1, 0, 0);
+        vertex(vertexConsumer, matrix, 0.0F, -w + offsetY, distance, 0.0F, tiles, packedLight, 1, 0, 0);
 
         vertex(vertexConsumer, matrix, -w + offsetX, 0.0F, 0.0F, 0.0F, 0.0F + uvOffsetZ, packedLight, 0, 1, 0);
         vertex(vertexConsumer, matrix,  w + offsetX, 0.0F, 0.0F, 1.0F, 0.0F + uvOffsetZ, packedLight, 0, 1, 0);
-        vertex(vertexConsumer, matrix,  w + offsetX, 0.0F, distance, 1.0F, distance + uvOffsetZ, packedLight, 0, 1, 0);
-        vertex(vertexConsumer, matrix, -w + offsetX, 0.0F, distance, 0.0F, distance + uvOffsetZ, packedLight, 0, 1, 0);
+        vertex(vertexConsumer, matrix,  w + offsetX, 0.0F, distance, 1.0F, tiles + uvOffsetZ, packedLight, 0, 1, 0);
+        vertex(vertexConsumer, matrix, -w + offsetX, 0.0F, distance, 0.0F, tiles + uvOffsetZ, packedLight, 0, 1, 0);
 
         poseStack.popPose();
     }
 
-    private void drawHookAtTip(PoseStack poseStack, VertexConsumer vertexConsumer, Vec3 start, Vec3 end, int packedLight) {
+    private void drawHookAtTip(PoseStack poseStack, VertexConsumer vertexConsumer, Vec3 start, Vec3 end, int packedLight, float scale) {
         poseStack.pushPose();
         poseStack.translate(start.x, start.y, start.z);
 
@@ -181,12 +131,12 @@ public class ChainProjectileRenderer extends EntityRenderer<ChainProjectileEntit
 
         poseStack.mulPose(Axis.YP.rotationDegrees(yaw));
         poseStack.mulPose(Axis.XP.rotationDegrees(-pitch));
-        poseStack.translate(0.0F, 0.15F, distance);
+        poseStack.translate(0.0F, 0.15F * scale, distance);
         poseStack.mulPose(Axis.YP.rotationDegrees(45.0F));
 
         PoseStack.Pose matrix = poseStack.last();
-        float hookW = 0.22F;
-        float hookH = 0.22F;
+        float hookW = 0.22F * scale;
+        float hookH = 0.22F * scale;
 
         vertex(vertexConsumer, matrix, -hookW, -hookH, 0.0F, 0.0F, 1.0F, packedLight, 0, 0, 1);
         vertex(vertexConsumer, matrix,  hookW, -hookH, 0.0F, 1.0F, 1.0F, packedLight, 0, 0, 1);
@@ -197,20 +147,11 @@ public class ChainProjectileRenderer extends EntityRenderer<ChainProjectileEntit
     }
 
     private void drawWrappedChains(PoseStack poseStack, VertexConsumer vc, Entity entity, Vec3 projPos,
-                                   float partialTicks, int packedLight, boolean isOwner) {
+                                   float partialTicks, int packedLight, float scale) {
         poseStack.pushPose();
 
-        Vec3 rawAnchor = entity.getPosition(partialTicks).add(0.0D, entity.getBbHeight() * 0.5D, 0.0D);
-        Vec3 finalAnchor = rawAnchor;
-
-        if (isOwner) {
-            double scale = getEffectiveScale(entity);
-            if (Math.abs(scale - 1.0D) > 0.001D) {
-                finalAnchor = getCompensatedAnchorPosition(rawAnchor, projPos, entity);
-            }
-        }
-
-        Vec3 pos = finalAnchor.subtract(projPos);
+        Vec3 anchor = entity.getPosition(partialTicks).add(0.0D, entity.getBbHeight() * 0.5D, 0.0D);
+        Vec3 pos = anchor.subtract(projPos);
         poseStack.translate(pos.x, pos.y, pos.z);
 
         if (entity instanceof LivingEntity living) {
@@ -218,9 +159,9 @@ public class ChainProjectileRenderer extends EntityRenderer<ChainProjectileEntit
             poseStack.mulPose(Axis.YP.rotationDegrees(180.0F - yRot));
         }
 
-        float w = entity.getBbWidth() / 2.0F + 0.1F;
-        float chainH = 0.15F;
-        float uTiles = w * 4.0F;
+        float w = entity.getBbWidth() / 2.0F + 0.1F * scale;
+        float chainH = 0.15F * scale;
+        float uTiles = w * 4.0F / scale;
 
         float[][] rings = new float[][]{
                 {15.0F, 0.0F, 10.0F, 1.0F},

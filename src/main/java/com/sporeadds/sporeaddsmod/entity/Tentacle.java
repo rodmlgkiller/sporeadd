@@ -212,8 +212,9 @@ public class Tentacle extends Organoid {
             return;
         }
 
+        // The hitbox stays centred on the victim whatever size either of them is.
         double x = living.getX();
-        double y = living.getY() + (living.getBbHeight() * 0.5D) - 0.45D;
+        double y = living.getY() + (living.getBbHeight() - this.getBbHeight()) * 0.5D;
         double z = living.getZ();
 
         this.noPhysics = true;
