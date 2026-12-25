@@ -287,15 +287,6 @@ public class NetworkHandle {
 
         INSTANCE.registerMessage(
                 nextId(),
-                SetEyesPacket.class,
-                SetEyesPacket::encode,
-                SetEyesPacket::decode,
-                SetEyesPacket::handle,
-                java.util.Optional.of(net.minecraftforge.network.NetworkDirection.PLAY_TO_SERVER)
-        );
-
-        INSTANCE.registerMessage(
-                nextId(),
                 ActivateCamouflagePacket.class,
                 ActivateCamouflagePacket::encode,
                 ActivateCamouflagePacket::decode,
@@ -696,6 +687,15 @@ public class NetworkHandle {
                 BiomassCoreMoldPacket::encode,
                 BiomassCoreMoldPacket::decode,
                 BiomassCoreMoldPacket::handle,
+                java.util.Optional.of(net.minecraftforge.network.NetworkDirection.PLAY_TO_SERVER)
+        );
+
+        INSTANCE.registerMessage(
+                nextId(),
+                SetEyesPacket.class,
+                SetEyesPacket::encode,
+                SetEyesPacket::decode,
+                SetEyesPacket::handle,
                 java.util.Optional.of(net.minecraftforge.network.NetworkDirection.PLAY_TO_SERVER)
         );
 
