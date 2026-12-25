@@ -2,7 +2,6 @@ package com.sporeadds.sporeaddsmod.client.renderer;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.math.Axis;
 import com.sporeadds.sporeaddsmod.entity.projectile.VariantVomitProjectile;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
@@ -32,8 +31,9 @@ public class VariantVomitRenderer extends EntityRenderer<VariantVomitProjectile>
     public void render(VariantVomitProjectile entity, float entityYaw, float partialTicks, PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
         poseStack.pushPose();
 
+        // Since 1.21 this already faces the viewer: the half turn 1.20.1 added here would show the sprite's back,
+        // which is culled, and nothing would be seen.
         poseStack.mulPose(this.entityRenderDispatcher.cameraOrientation());
-        poseStack.mulPose(Axis.YP.rotationDegrees(180.0F));
 
         poseStack.scale(0.5F, 0.5F, 0.5F);
 
