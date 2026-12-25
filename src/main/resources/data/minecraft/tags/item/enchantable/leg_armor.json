@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "sporeadd:mutated_biomass_leggings",
+    "sporeadd:caustic_biomass_leggings",
+    "sporeadd:abyssal_biomass_leggings",
+    "sporeadd:gluttonous_biomass_leggings"
+  ]
+}

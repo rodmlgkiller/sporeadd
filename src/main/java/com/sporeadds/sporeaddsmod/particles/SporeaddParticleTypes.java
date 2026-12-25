@@ -1,5 +1,8 @@
 package com.sporeadds.sporeaddsmod.particles;
 
+import com.sporeadds.sporeaddsmod.armor.BiomassSet;
+import java.util.EnumMap;
+import java.util.Map;
 import net.minecraft.core.registries.BuiltInRegistries;
 
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -35,4 +38,17 @@ public class SporeaddParticleTypes {
 
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> RAIN_SPLASH =
             REGISTRY.register("rain_splash", () -> new SimpleParticleType(false));
+
+    /** Fragments that break off the Biomass Armor, one kind per armor set. */
+    public static final Map<BiomassSet, DeferredHolder<ParticleType<?>, SimpleParticleType>> ARMOR_SHARD = armorParticles("armor_shard_");
+    /** Drops that fall off the Biomass Armor, one kind per armor set. */
+    public static final Map<BiomassSet, DeferredHolder<ParticleType<?>, SimpleParticleType>> ARMOR_DRIP = armorParticles("armor_drip_");
+
+    private static Map<BiomassSet, DeferredHolder<ParticleType<?>, SimpleParticleType>> armorParticles(String prefix) {
+        Map<BiomassSet, DeferredHolder<ParticleType<?>, SimpleParticleType>> types = new EnumMap<>(BiomassSet.class);
+        for (BiomassSet set : BiomassSet.values()) {
+            types.put(set, REGISTRY.register(prefix + set.id(), () -> new SimpleParticleType(false)));
+        }
+        return types;
+    }
 }

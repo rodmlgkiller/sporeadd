@@ -10,6 +10,14 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.Rarity;
 import net.neoforged.neoforge.registries.DeferredRegister;
+import net.minecraft.world.entity.EquipmentSlot;
+import java.util.Map;
+import java.util.EnumMap;
+import com.sporeadds.sporeaddsmod.armor.BiomassSet;
+import com.sporeadds.sporeaddsmod.armor.BiomassLeggingsItem;
+import com.sporeadds.sporeaddsmod.armor.BiomassHelmetItem;
+import com.sporeadds.sporeaddsmod.armor.BiomassChestplateItem;
+import com.sporeadds.sporeaddsmod.armor.BiomassBootsItem;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.fml.common.Mod;
 import com.sporeadds.sporeaddsmod.blocks.modblocks;
@@ -266,4 +274,21 @@ public class ModItems {
     // Sigue aquí registrando más items...
     public static final DeferredHolder<Item, Item> TRAINING_BOOK = ITEMS.register("training_book",
             () -> new TrainingBookItem(new Item.Properties().stacksTo(1)));
+
+    /** The power's Biomass Armor: one set per Kommandant subclass, each piece by the slot it goes in. */
+    public static final Map<BiomassSet, Map<EquipmentSlot, DeferredHolder<Item, Item>>> BIOMASS_ARMOR = registerBiomassArmor();
+
+    private static Map<BiomassSet, Map<EquipmentSlot, DeferredHolder<Item, Item>>> registerBiomassArmor() {
+        Map<BiomassSet, Map<EquipmentSlot, DeferredHolder<Item, Item>>> sets = new EnumMap<>(BiomassSet.class);
+        for (BiomassSet set : BiomassSet.values()) {
+            Map<EquipmentSlot, DeferredHolder<Item, Item>> pieces = new EnumMap<>(EquipmentSlot.class);
+            String prefix = set.id() + "_biomass_";
+            pieces.put(EquipmentSlot.HEAD, ITEMS.register(prefix + "helmet", () -> new BiomassHelmetItem(set)));
+            pieces.put(EquipmentSlot.CHEST, ITEMS.register(prefix + "chestplate", () -> new BiomassChestplateItem(set)));
+            pieces.put(EquipmentSlot.LEGS, ITEMS.register(prefix + "leggings", () -> new BiomassLeggingsItem(set)));
+            pieces.put(EquipmentSlot.FEET, ITEMS.register(prefix + "boots", () -> new BiomassBootsItem(set)));
+            sets.put(set, pieces);
+        }
+        return sets;
+    }
 }

@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "sporeadd:mutated_biomass_boots",
+    "sporeadd:caustic_biomass_boots",
+    "sporeadd:abyssal_biomass_boots",
+    "sporeadd:gluttonous_biomass_boots"
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "sporeadd:mutated_biomass_chestplate",
+    "sporeadd:caustic_biomass_chestplate",
+    "sporeadd:abyssal_biomass_chestplate",
+    "sporeadd:gluttonous_biomass_chestplate"
+  ]
+}

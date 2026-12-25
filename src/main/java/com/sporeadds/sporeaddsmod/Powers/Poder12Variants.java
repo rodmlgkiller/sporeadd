@@ -6,14 +6,13 @@ import net.minecraft.core.Holder;
 
 import net.minecraft.core.registries.BuiltInRegistries;
 
-import com.Harbinger.Spore.core.Sitems;
-import com.Harbinger.Spore.Sitems.BaseWeapons.SporeArmorData;
-import com.Harbinger.Spore.Sitems.BaseWeapons.SporeArmorMutations;
 import com.sporeadds.sporeaddsmod.PlayerData.SporeIdentifierProvider;
+import com.sporeadds.sporeaddsmod.armor.BiomassArmor;
+import com.sporeadds.sporeaddsmod.armor.BiomassArmorFx;
+import com.sporeadds.sporeaddsmod.armor.BiomassSet;
 import com.sporeadds.sporeaddsmod.config.ConfigEffects;
 import com.sporeadds.sporeaddsmod.config.KommandantAdvancedConfig;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -28,12 +27,9 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import org.joml.Vector3f;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -41,12 +37,6 @@ import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
 
 public class Poder12Variants {
-    public static final DustParticleOptions DUST_ROJO =
-            new DustParticleOptions(new Vec3(0.8F, 0.07F, 0.07F).toVector3f(), 0.5F);
-
-    public static final DustParticleOptions DUST_ROJO_IMPACTO =
-            new DustParticleOptions(new Vector3f(Vec3.fromRGB24(0x8B0000).toVector3f()), 2.0F);
-
     // The Armor HP numbers are configurable (power_12_biomass_armor in the config). They are read when used,
     // never at class load, because the config is not loaded yet at that point.
     public static int gluttonousFaminedArmorCap() {
@@ -259,14 +249,6 @@ public class Poder12Variants {
         }
     }
 
-    /** true for the four Spore armor pieces this power puts on the player. */
-    public static boolean isPowerArmorPiece(ItemStack stack) {
-        return stack.is(Sitems.INF_UP_HELMET.get())
-                || stack.is(Sitems.INF_UP_CHESTPLATE.get())
-                || stack.is(Sitems.INF_UP_PANTS.get())
-                || stack.is(Sitems.INF_UP_BOOTS.get());
-    }
-
     /**
      * The vanilla armor + toughness reduction (same formula as CombatRules.getDamageAfterAbsorb). Used only when
      * config damage.apply_vanilla_armor_reduction is on. Damage types that ignore armor are not reduced.
@@ -293,21 +275,6 @@ public class Poder12Variants {
         } else {
             brokenMap.remove(player.getUUID());
         }
-    }
-
-    public static ItemStack createArmorPiece(net.minecraft.core.HolderLookup.Provider registries, Item item, boolean abyssalMutation) {
-        ItemStack stack = new ItemStack(item);
-
-        com.sporeadds.sporeaddsmod.util.EnchantUtil.add(stack, registries, net.minecraft.world.item.enchantment.Enchantments.BINDING_CURSE, 1);
-
-        stack.set(net.minecraft.core.component.DataComponents.UNBREAKABLE, new net.minecraft.world.item.component.Unbreakable(true));
-        stack.setDamageValue(0);
-
-        if (abyssalMutation && stack.getItem() instanceof SporeArmorData armorData) {
-            armorData.setVariant(SporeArmorMutations.DROWNED, stack);
-        }
-
-        return stack;
     }
 
     public static void applyAbyssalPassive(ServerPlayer player) {
@@ -356,20 +323,23 @@ public class Poder12Variants {
     public static void dropCurrentHelmet(ServerPlayer player) {
         ItemStack helmet = player.getItemBySlot(EquipmentSlot.HEAD);
         if (!helmet.isEmpty()) {
-            storeOrDrop(player, helmet);
+            if (!BiomassArmor.isWornPowerPiece(helmet)) {
+                storeOrDrop(player, helmet);
+            }
             player.setItemSlot(EquipmentSlot.HEAD, ItemStack.EMPTY);
         }
     }
 
     public static void restoregluttonousHelmet(ServerPlayer player,
                                                Map<UUID, Boolean> brokenMap,
-                                               Map<UUID, Long> restoreTimers) {
-        boolean abyssal = isAbyssal(player);
-
+                                               Map<UUID, Long> restoreTimers,
+                                               int stage) {
         // With equip_armor_pieces off the helmet is never put on (and the player's own helmet is never touched).
         if (equipsArmorPieces()) {
             dropCurrentHelmet(player);
-            player.setItemSlot(EquipmentSlot.HEAD, createArmorPiece(player.level().registryAccess(), Sitems.INF_UP_HELMET.get(), abyssal));
+            player.setItemSlot(EquipmentSlot.HEAD,
+                    BiomassArmor.create(player.level().registryAccess(), BiomassSet.of(player), EquipmentSlot.HEAD, stage));
+            BiomassArmorFx.regrow(player, BiomassSet.of(player));
             player.inventoryMenu.broadcastChanges();
             player.getInventory().setChanged();
         }
@@ -380,7 +350,8 @@ public class Poder12Variants {
 
     public static void spawnHelmetBreakParticles(ServerPlayer player, ItemStack brokenHelmet) {
         ServerLevel serverLevel = (ServerLevel) player.level();
-        ItemStack chosenArmor = brokenHelmet.isEmpty() ? new ItemStack(Sitems.INF_UP_HELMET.get()) : brokenHelmet.copy();
+        ItemStack chosenArmor = brokenHelmet.isEmpty()
+                ? new ItemStack(BiomassArmor.item(BiomassSet.GLUTTONOUS, EquipmentSlot.HEAD)) : brokenHelmet.copy();
 
         double headY = player.getEyeY() - 0.15D;
         double horizontalSpread = Math.max(0.20D, player.getBbWidth() * 0.45D);
@@ -410,21 +381,7 @@ public class Poder12Variants {
                 0.04D
         );
 
-        for (int i = 0; i < 25; i++) {
-            double rx = (player.getRandom().nextDouble() - 0.5D) * (horizontalSpread * 2.0D);
-            double ry = (player.getRandom().nextDouble() - 0.5D) * (verticalSpread * 2.0D);
-            double rz = (player.getRandom().nextDouble() - 0.5D) * (horizontalSpread * 2.0D);
-
-            serverLevel.sendParticles(
-                    DUST_ROJO_IMPACTO,
-                    player.getX() + rx,
-                    headY + ry,
-                    player.getZ() + rz,
-                    1,
-                    0.0D, 0.0D, 0.0D,
-                    0.0D
-            );
-        }
+        BiomassArmorFx.helmetBreak(player);
     }
 
     public static void triggergluttonousHelmetBurst(ServerPlayer player) {
@@ -589,8 +546,9 @@ public class Poder12Variants {
                                              boolean triggerBurst) {
         if (isgluttonousHelmetBroken(player, brokenMap)) return;
 
-        // With equip_armor_pieces off the helmet is not part of the power, so the player's own one is left alone.
-        ItemStack equippedHelmet = equipsArmorPieces() ? player.getItemBySlot(EquipmentSlot.HEAD).copy() : ItemStack.EMPTY;
+        // Only the power's own helmet bursts: the player's own one (or with equip_armor_pieces off) is left alone.
+        ItemStack worn = player.getItemBySlot(EquipmentSlot.HEAD);
+        ItemStack equippedHelmet = equipsArmorPieces() && BiomassArmor.isWornPowerPiece(worn) ? worn.copy() : ItemStack.EMPTY;
 
         if (!equippedHelmet.isEmpty()) {
             player.setItemSlot(EquipmentSlot.HEAD, ItemStack.EMPTY);
