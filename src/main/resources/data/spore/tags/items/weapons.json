@@ -1,0 +1,21 @@
+{
+  "replace": false,
+  "values": [
+    "sporeadd:mutated_biomass_helmet",
+    "sporeadd:mutated_biomass_chestplate",
+    "sporeadd:mutated_biomass_leggings",
+    "sporeadd:mutated_biomass_boots",
+    "sporeadd:caustic_biomass_helmet",
+    "sporeadd:caustic_biomass_chestplate",
+    "sporeadd:caustic_biomass_leggings",
+    "sporeadd:caustic_biomass_boots",
+    "sporeadd:abyssal_biomass_helmet",
+    "sporeadd:abyssal_biomass_chestplate",
+    "sporeadd:abyssal_biomass_leggings",
+    "sporeadd:abyssal_biomass_boots",
+    "sporeadd:gluttonous_biomass_helmet",
+    "sporeadd:gluttonous_biomass_chestplate",
+    "sporeadd:gluttonous_biomass_leggings",
+    "sporeadd:gluttonous_biomass_boots"
+  ]
+}

@@ -1,9 +1,15 @@
 package com.sporeadds.sporeaddsmod.Powers;
 
-import com.Harbinger.Spore.Core.Sitems;
 import com.Harbinger.Spore.Sentities.Utility.ScentEntity;
 import com.Harbinger.Spore.Sitems.PCI;
 import com.sporeadds.sporeaddsmod.PlayerData.PlayerDataProvider;
+import com.sporeadds.sporeaddsmod.armor.BiomassArmor;
+import com.sporeadds.sporeaddsmod.armor.BiomassArmorFx;
+import com.sporeadds.sporeaddsmod.armor.BiomassPiece;
+import com.sporeadds.sporeaddsmod.armor.BiomassSet;
+import net.minecraftforge.eventbus.api.EventPriority;
+import net.minecraftforge.event.entity.living.LivingDeathEvent;
+import net.minecraftforge.event.entity.player.PlayerEvent;
 import com.sporeadds.sporeaddsmod.config.KommandantAdvancedConfig;
 import com.sporeadds.sporeaddsmod.effects.effects;
 import com.sporeadds.sporeaddsmod.level.PlayerLevelProvider;
@@ -51,6 +57,8 @@ public class Poder12 {
     private static final Map<UUID, Boolean> gluttonous_HELM_BROKEN = new HashMap<>();
     private static final Map<UUID, Long> gluttonous_HELM_RESTORE_TIMERS = new HashMap<>();
     private static final Map<UUID, Boolean> gluttonous_CRITICAL_TRIGGERED = new HashMap<>();
+    /** Break stage the worn pieces were last drawn at, to know when to play the crack or the regrowth. */
+    private static final Map<UUID, Integer> LAST_STAGE = new HashMap<>();
 
     private static ItemStack getDamageableWeapon(LivingHurtEvent event) {
         Entity attacker = event.getSource().getEntity();
@@ -77,90 +85,156 @@ public class Poder12 {
         return !getDamageableWeapon(event).isEmpty();
     }
 
-    private static void spawnImpactParticles(ServerPlayer player) {
-        if (player.level().isClientSide) return;
-
-        ServerLevel serverLevel = (ServerLevel) player.level();
-
-        for (int i = 0; i < 80; i++) {
-            double rx = (player.getRandom().nextDouble() - 0.5) * 1.2;
-            double ry = player.getRandom().nextDouble() * 1.2;
-            double rz = (player.getRandom().nextDouble() - 0.5) * 1.2;
-
-            serverLevel.sendParticles(
-                    Poder12Variants.DUST_ROJO_IMPACTO,
-                    player.getX() + rx,
-                    player.getY() + 1 + ry,
-                    player.getZ() + rz,
-                    1, 0, 0, 0, 0
-            );
-        }
-    }
-
     /**
      * Takes off the armor the player is wearing before the power puts its own pieces on. The old pieces are thrown on
-     * the ground (default) or moved to the inventory, see equipment.previous_armor_mode in the config.
+     * the ground (default) or moved to the inventory, see equipment.previous_armor_mode in the config. Leftover power
+     * pieces just fall apart.
      */
     private static void dropArmorSlots(ServerPlayer player) {
-        ItemStack helmet = player.getItemBySlot(EquipmentSlot.HEAD);
-        if (!helmet.isEmpty()) {
-            Poder12Variants.storeOrRemember(player, helmet, EquipmentSlot.HEAD);
-            player.setItemSlot(EquipmentSlot.HEAD, ItemStack.EMPTY);
-        }
-
-        ItemStack chest = player.getItemBySlot(EquipmentSlot.CHEST);
-        if (!chest.isEmpty()) {
-            Poder12Variants.storeOrRemember(player, chest, EquipmentSlot.CHEST);
-            player.setItemSlot(EquipmentSlot.CHEST, ItemStack.EMPTY);
-        }
-
-        ItemStack legs = player.getItemBySlot(EquipmentSlot.LEGS);
-        if (!legs.isEmpty()) {
-            Poder12Variants.storeOrRemember(player, legs, EquipmentSlot.LEGS);
-            player.setItemSlot(EquipmentSlot.LEGS, ItemStack.EMPTY);
-        }
-
-        ItemStack boots = player.getItemBySlot(EquipmentSlot.FEET);
-        if (!boots.isEmpty()) {
-            Poder12Variants.storeOrRemember(player, boots, EquipmentSlot.FEET);
-            player.setItemSlot(EquipmentSlot.FEET, ItemStack.EMPTY);
+        for (EquipmentSlot slot : BiomassArmor.SLOTS) {
+            ItemStack stack = player.getItemBySlot(slot);
+            if (stack.isEmpty()) {
+                continue;
+            }
+            if (!BiomassArmor.isWornPowerPiece(stack)) {
+                Poder12Variants.storeOrRemember(player, stack, slot);
+            }
+            player.setItemSlot(slot, ItemStack.EMPTY);
         }
     }
 
     /**
-     * Removes the power's armor when the Armor HP runs out. With equip_armor_pieces on, whatever is in the four armor
-     * slots is wiped (the original behaviour); with it off only leftover Spore power pieces are removed so the
-     * player's own armor is never deleted.
+     * Removes the power's armor when the Armor HP runs out. Only the power's own pieces go: anything else the player
+     * wears (a helmet put on while the gluttonous one was off, say) stays. With equip_armor_pieces on, the armor set
+     * aside in REMEMBER mode goes back on.
      */
     private static void clearPowerArmorSlots(ServerPlayer player) {
-        boolean wipeAll = Poder12Variants.equipsArmorPieces();
-        for (EquipmentSlot slot : new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET}) {
-            ItemStack stack = player.getItemBySlot(slot);
-            if (!stack.isEmpty() && (wipeAll || Poder12Variants.isPowerArmorPiece(stack))) {
-                player.setItemSlot(slot, ItemStack.EMPTY);
-            }
-        }
-        if (wipeAll) {
-            // previous_armor_mode = REMEMBER: the pieces set aside when the power was used go back on now.
+        BiomassArmor.removeFrom(player);
+        if (Poder12Variants.equipsArmorPieces()) {
             Poder12Variants.restoreRememberedArmor(player);
         }
     }
 
-    private static void equipPowerArmor(ServerPlayer player) {
-        boolean abyssal = Poder12Variants.isAbyssal(player);
+    private static void equipPowerArmor(ServerPlayer player, int armorHp) {
+        BiomassSet set = BiomassSet.of(player);
+        int stage = BiomassArmor.stageFor(armorHp, Poder12Variants.getMaxArmor(player), 0);
 
-        ItemStack boots = Poder12Variants.createArmorPiece(Sitems.INF_UP_BOOTS.get(), abyssal);
-        ItemStack chest = Poder12Variants.createArmorPiece(Sitems.INF_UP_CHESTPLATE.get(), abyssal);
-        ItemStack helmet = Poder12Variants.createArmorPiece(Sitems.INF_UP_HELMET.get(), abyssal);
-        ItemStack pants = Poder12Variants.createArmorPiece(Sitems.INF_UP_PANTS.get(), abyssal);
-
-        player.setItemSlot(EquipmentSlot.FEET, boots);
-        player.setItemSlot(EquipmentSlot.CHEST, chest);
-        player.setItemSlot(EquipmentSlot.HEAD, helmet);
-        player.setItemSlot(EquipmentSlot.LEGS, pants);
+        for (EquipmentSlot slot : BiomassArmor.SLOTS) {
+            ItemStack worn = player.getItemBySlot(slot);
+            if (!worn.isEmpty() && !BiomassArmor.isWornPowerPiece(worn)) {
+                // Put on after the last activation: set aside like any other armor, never overwritten.
+                Poder12Variants.storeOrRemember(player, worn, slot);
+            }
+            player.setItemSlot(slot, BiomassArmor.create(set, slot, stage));
+        }
+        LAST_STAGE.put(player.getUUID(), stage);
 
         player.inventoryMenu.broadcastChanges();
         player.getInventory().setChanged();
+    }
+
+    /**
+     * Keeps the worn power pieces in step: their look follows the Armor HP (cracking as it falls, growing back as it
+     * returns) and their set follows the subclass. Old Spore pieces from before this armor become the new ones.
+     */
+    private static void syncArmorPieces(ServerPlayer player, int armorHp) {
+        UUID id = player.getUUID();
+        BiomassSet set = BiomassSet.of(player);
+        Integer last = LAST_STAGE.get(id);
+        boolean wearing = false;
+        boolean rebuild = false;
+        for (EquipmentSlot slot : BiomassArmor.SLOTS) {
+            ItemStack worn = player.getItemBySlot(slot);
+            if (!BiomassArmor.isWornPowerPiece(worn)) {
+                continue;
+            }
+            wearing = true;
+            if (last == null) {
+                last = BiomassArmor.stageOf(worn); // after a relog: no burst for the stage it already had
+            }
+            rebuild |= !(worn.getItem() instanceof BiomassPiece piece && piece.set() == set);
+        }
+        if (!wearing) {
+            LAST_STAGE.remove(id);
+            return;
+        }
+
+        int stage = BiomassArmor.stageFor(armorHp, Poder12Variants.getMaxArmor(player), last);
+        boolean changed = false;
+        for (EquipmentSlot slot : BiomassArmor.SLOTS) {
+            ItemStack worn = player.getItemBySlot(slot);
+            if (BiomassArmor.isWornPowerPiece(worn)) {
+                if (worn.getItem() instanceof BiomassPiece piece && piece.set() == set) {
+                    changed |= BiomassArmor.stageOf(worn) != stage;
+                    BiomassArmor.setStage(worn, stage);
+                    continue;
+                }
+            } else if (!rebuild || !worn.isEmpty()
+                    || (slot == EquipmentSlot.HEAD && set == BiomassSet.GLUTTONOUS
+                    && Poder12Variants.isgluttonousHelmetBroken(player, gluttonous_HELM_BROKEN))) {
+                continue;
+            }
+            // Another set (a class change) or old pieces: build this one anew, filling a gap the old armor had.
+            player.setItemSlot(slot, BiomassArmor.create(set, slot, stage));
+            changed = true;
+        }
+
+        if (stage > last) {
+            BiomassArmorFx.stageBreak(player, set, stage);
+        } else if (stage < last) {
+            BiomassArmorFx.regrow(player, set);
+        }
+        LAST_STAGE.put(id, stage);
+        if (changed) {
+            player.inventoryMenu.broadcastChanges();
+        }
+    }
+
+    /** The helmet is gone but the rest of the power's armor is on: it broke before a restart forgot it. */
+    private static boolean helmetLost(ServerPlayer player) {
+        return !BiomassArmor.isWornPowerPiece(player.getItemBySlot(EquipmentSlot.HEAD))
+                && BiomassArmor.isWornPowerPiece(player.getItemBySlot(EquipmentSlot.CHEST))
+                && BiomassArmor.isWornPowerPiece(player.getItemBySlot(EquipmentSlot.LEGS))
+                && BiomassArmor.isWornPowerPiece(player.getItemBySlot(EquipmentSlot.FEET));
+    }
+
+    private static void removeKnockbackBonus(ServerPlayer player) {
+        var attr = player.getAttribute(Attributes.KNOCKBACK_RESISTANCE);
+        if (attr != null) {
+            attr.removeModifier(ARMOR_HP_KBRES_UUID);
+        }
+    }
+
+    private static void forget(UUID playerId) {
+        PREVIOUS_ARMOR_HP.remove(playerId);
+        LAST_STAGE.remove(playerId);
+        gluttonous_HELM_BROKEN.remove(playerId);
+        gluttonous_HELM_RESTORE_TIMERS.remove(playerId);
+        gluttonous_CRITICAL_TRIGGERED.remove(playerId);
+    }
+
+    /** Dying takes the power's armor apart: it never drops, and its Armor HP goes with it. */
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void onPlayerDeath(LivingDeathEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+
+        BiomassArmor.removeFrom(player);
+        player.getCapability(PlayerDataProvider.PLAYER_DATA).ifPresent(data -> {
+            if (data.getArmorHp() > 0) {
+                data.setArmorHpAndSync(0, player);
+            }
+        });
+        removeKnockbackBonus(player);
+        forget(player.getUUID());
+    }
+
+    /** With keepInventory, armor set aside in REMEMBER mode goes back on: the power's armor is gone. */
+    @SubscribeEvent
+    public static void onPlayerRespawn(PlayerEvent.PlayerRespawnEvent event) {
+        if (!event.isEndConquered() && event.getEntity() instanceof ServerPlayer player
+                && Poder12Variants.equipsArmorPieces()) {
+            Poder12Variants.restoreRememberedArmor(player);
+        }
     }
 
     public static void activate(ServerPlayer player) {
@@ -203,7 +277,7 @@ public class Poder12 {
                 }
 
                 if (equipPieces) {
-                    equipPowerArmor(player);
+                    equipPowerArmor(player, maxArmor);
                 }
 
                 if (Poder12Variants.isgluttonous(player) && maxArmor <= Poder12Variants.gluttonousHelmBreakThreshold()) {
@@ -214,18 +288,7 @@ public class Poder12 {
                 }
 
                 ServerLevel serverLevel = (ServerLevel) player.level();
-                for (int i = 0; i < 60; i++) {
-                    double rx = (player.getRandom().nextDouble() - 0.5) * 0.8 * 2.0;
-                    double ry = player.getRandom().nextDouble() * 1.5 * 2.0;
-                    double rz = (player.getRandom().nextDouble() - 0.5) * 0.8 * 2.0;
-                    serverLevel.sendParticles(
-                            Poder12Variants.DUST_ROJO,
-                            player.getX() + rx,
-                            player.getY() + 0.2 + ry,
-                            player.getZ() + rz,
-                            1, 0, 0, 0, 0
-                    );
-                }
+                BiomassArmorFx.activation(player, BiomassSet.of(player));
 
                 serverLevel.playSound(
                         null,
@@ -318,7 +381,7 @@ public class Poder12 {
 
                         boolean suppressRed = shouldSuppressRedParticles(player, event);
                         if (!suppressRed) {
-                            spawnImpactParticles(player);
+                            BiomassArmorFx.impact(player, BiomassSet.of(player));
                         }
                         return;
                     }
@@ -373,20 +436,11 @@ public class Poder12 {
                         event.getSource().equals(player.level().damageSources().generic()) && dmgInt == 1;
                 boolean suppressRed = shouldSuppressRedParticles(player, event);
 
-                if (!isSelfGenericActivation && !suppressRed) {
-                    for (int i = 0; i < 80; i++) {
-                        double rx = (player.getRandom().nextDouble() - 0.5) * 0.8 * 1.5;
-                        double ry = player.getRandom().nextDouble() * 0.8 * 1.5;
-                        double rz = (player.getRandom().nextDouble() - 0.5) * 0.8 * 1.5;
-                        serverLevel.sendParticles(
-                                Poder12Variants.DUST_ROJO,
-                                player.getX() + rx,
-                                player.getY() + 1 + ry,
-                                player.getZ() + rz,
-                                1, 0, 0, 0, 0
-                        );
-                    }
+                if (!isSelfGenericActivation) {
+                    BiomassArmorFx.hit(player, BiomassSet.of(player), dmgInt, suppressRed);
+                }
 
+                if (!isSelfGenericActivation && !suppressRed) {
                     serverLevel.playSound(
                             null,
                             player.getX(), player.getY(), player.getZ(),
@@ -452,27 +506,15 @@ public class Poder12 {
                         1.0F, 0.7F
                 );
 
-                for (int i = 0; i < 150; i++) {
-                    double rx = (serverPlayer.getRandom().nextDouble() - 0.5) * 2.2;
-                    double ry = serverPlayer.getRandom().nextDouble() * 2.2;
-                    double rz = (serverPlayer.getRandom().nextDouble() - 0.5) * 2.2;
-                    serverLevel.sendParticles(ParticleTypes.SMOKE, serverPlayer.getX() + rx, serverPlayer.getY() + 0.3 + ry, serverPlayer.getZ() + rz, 1, 0, 0, 0, 0);
-                    serverLevel.sendParticles(Poder12Variants.DUST_ROJO, serverPlayer.getX() + rx, serverPlayer.getY() + 0.3 + ry, serverPlayer.getZ() + rz, 1, 0, 0, 0, 0);
-                }
+                BiomassArmorFx.collapse(serverPlayer, BiomassSet.of(serverPlayer));
 
                 clearPowerArmorSlots(serverPlayer);
 
                 serverPlayer.inventoryMenu.broadcastChanges();
                 serverPlayer.getInventory().setChanged();
 
-                var attr = serverPlayer.getAttribute(Attributes.KNOCKBACK_RESISTANCE);
-                if (attr != null) {
-                    attr.removeModifier(ARMOR_HP_KBRES_UUID);
-                }
-
-                gluttonous_HELM_BROKEN.remove(playerId);
-                gluttonous_HELM_RESTORE_TIMERS.remove(playerId);
-                gluttonous_CRITICAL_TRIGGERED.remove(playerId);
+                removeKnockbackBonus(serverPlayer);
+                forget(playerId);
 
                 if (Poder12Variants.isgluttonous(serverPlayer)) {
                     serverPlayer.getCapability(PlayerLevelProvider.PLAYER_LVL).ifPresent(levelData -> {
@@ -501,6 +543,18 @@ public class Poder12 {
                 }
 
                 boolean isgluttonous = Poder12Variants.isgluttonous(serverPlayer);
+                boolean equipPieces = Poder12Variants.equipsArmorPieces();
+                if (equipPieces) {
+                    if (isgluttonous && !Poder12Variants.isgluttonousHelmetBroken(serverPlayer, gluttonous_HELM_BROKEN)
+                            && helmetLost(serverPlayer)) {
+                        gluttonous_HELM_BROKEN.put(playerId, true);
+                        if (currentHp <= Poder12Variants.gluttonousHelmBreakThreshold()) {
+                            gluttonous_CRITICAL_TRIGGERED.put(playerId, true);
+                        }
+                    }
+                    syncArmorPieces(serverPlayer, currentHp);
+                }
+
                 if (isgluttonous) {
                     Poder12Variants.tickgluttonousHelmetBurst(serverPlayer);
 
@@ -536,7 +590,8 @@ public class Poder12 {
 
                             Long restoreAt = gluttonous_HELM_RESTORE_TIMERS.get(playerId);
                             if (restoreAt != null && serverPlayer.level().getGameTime() >= restoreAt) {
-                                Poder12Variants.restoregluttonousHelmet(serverPlayer, gluttonous_HELM_BROKEN, gluttonous_HELM_RESTORE_TIMERS);
+                                Poder12Variants.restoregluttonousHelmet(serverPlayer, gluttonous_HELM_BROKEN, gluttonous_HELM_RESTORE_TIMERS,
+                                        BiomassArmor.stageFor(currentHp, Poder12Variants.getMaxArmor(serverPlayer), 0));
                             }
                         }
                     } else {

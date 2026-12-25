@@ -1,5 +1,9 @@
 package com.sporeadds.sporeaddsmod;
 
+import com.sporeadds.sporeaddsmod.armor.BiomassArmor;
+import com.sporeadds.sporeaddsmod.armor.BiomassSet;
+import net.minecraft.world.entity.EquipmentSlot;
+
 import com.sporeadds.sporeaddsmod.blocks.modblocks;
 import com.sporeadds.sporeaddsmod.items.MutagenicCompoundItem;
 import com.sporeadds.sporeaddsmod.items.MutagenicCompoundVariant;
@@ -33,6 +37,12 @@ public class ModCreativeTabs {
                         output.accept(ModItems.BIOMASS_CORE.get());
                         output.accept(ModItems.NANO_INJECTOR.get());
                         output.accept(ModItems.SCALPEL.get());
+
+                        for (BiomassSet set : BiomassSet.values()) {
+                            for (EquipmentSlot slot : BiomassArmor.SLOTS) {
+                                output.accept(BiomassArmor.item(set, slot));
+                            }
+                        }
 
                         output.accept(ModItems.EYE_IMPLANT.get());
                         output.accept(ModItems.TORSO_IMPLANT.get());

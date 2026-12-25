@@ -1,5 +1,9 @@
 package com.sporeadds.sporeaddsmod.particles;
 
+import com.sporeadds.sporeaddsmod.armor.BiomassSet;
+import com.sporeadds.sporeaddsmod.client.particle.ArmorDripParticle;
+import com.sporeadds.sporeaddsmod.client.particle.ArmorShardParticle;
+
 import com.sporeadds.sporeaddsmod.client.particle.ElectricityParticle;
 import com.sporeadds.sporeaddsmod.client.particle.GasParticle;
 import com.sporeadds.sporeaddsmod.client.particle.GasSmallParticle;
@@ -24,5 +28,9 @@ public class SporeaddParticles {
         event.registerSpriteSet(SporeaddParticleTypes.GAS_SMALL.get(), GasSmallParticle.Provider::new);
         event.registerSpriteSet(SporeaddParticleTypes.RAIN.get(), RainParticle.Provider::new);
         event.registerSpriteSet(SporeaddParticleTypes.RAIN_SPLASH.get(), RainSplashParticle.Provider::new);
+        for (BiomassSet set : BiomassSet.values()) {
+            event.registerSpriteSet(SporeaddParticleTypes.ARMOR_SHARD.get(set).get(), ArmorShardParticle.Provider::new);
+            event.registerSpriteSet(SporeaddParticleTypes.ARMOR_DRIP.get(set).get(), ArmorDripParticle.Provider::new);
+        }
     }
 }

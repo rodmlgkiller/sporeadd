@@ -64,6 +64,8 @@ public class SporeAddsMod {
 
     private void commonSetup(final FMLCommonSetupEvent event) {
         event.enqueueWork(() -> {
+            // Spore lists every armor built on its own as "biological", which puts it in Spore's creative tab; ours go in ours.
+            com.Harbinger.Spore.Core.Sitems.BIOLOGICAL_ITEMS.removeIf(item -> item instanceof com.sporeadds.sporeaddsmod.armor.BiomassPiece);
             CraftingHelper.register(MutagenicCompoundRecipesEnabledCondition.Serializer.INSTANCE);
 
             // Sincronización inversa origin -> clase. Solo si Origins está presente, para que la
