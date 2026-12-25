@@ -132,7 +132,7 @@ public class KommandantEyeLayer extends RenderLayer<AbstractClientPlayer, Player
         VertexConsumer base = buffer.getBuffer(RenderType.entityCutoutNoCull(getBaseTexture(baseType)));
         head.render(stack, base, packedLight, packedOverlay);
 
-        VertexConsumer glow = buffer.getBuffer(RenderType.eyes(getGlowTexture(glowType, caustic, abyssal, gluttonous)));
+        VertexConsumer glow = buffer.getBuffer(EyeGlowRenderType.of(getGlowTexture(glowType, caustic, abyssal, gluttonous)));
         head.render(stack, glow, packedLight, packedOverlay);
     }
 }
