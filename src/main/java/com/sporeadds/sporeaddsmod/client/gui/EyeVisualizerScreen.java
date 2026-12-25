@@ -1,6 +1,5 @@
 package com.sporeadds.sporeaddsmod.client.gui;
 
-import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.sporeadds.sporeaddsmod.PlayerData.PlayerData;
@@ -99,10 +98,7 @@ public class EyeVisualizerScreen extends Screen {
         face(g, skin, x, y, size, 8);
         face(g, skin, x, y, size, 40); // the hat layer
         face(g, KommandantEyeLayer.getBaseTexture(base), x, y, size, 8);
-        // The glow is added on top, as the eyes render type does in the world.
-        RenderSystem.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE);
-        face(g, KommandantEyeLayer.glowTexture(glow, player), x, y, size, 8);
-        RenderSystem.defaultBlendFunc();
+        face(g, KommandantEyeLayer.glowTexture(glow, player), x, y, size, 8); // painted over, as in the world
     }
 
     private static void face(GuiGraphics g, ResourceLocation texture, int x, int y, int size, int u) {
