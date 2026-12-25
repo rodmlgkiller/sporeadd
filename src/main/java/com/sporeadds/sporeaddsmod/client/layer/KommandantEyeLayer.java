@@ -59,7 +59,7 @@ public class KommandantEyeLayer extends RenderLayer<AbstractClientPlayer, Player
                 .orElse(false);
     }
 
-    private static ResourceLocation getBaseTexture(int type) {
+    public static ResourceLocation getBaseTexture(int type) {
         return switch (type) {
             case 2 -> ResourceLocation.fromNamespaceAndPath("sporeadd", "textures/entity/kommandant/eyes_base2.png");
             case 3 -> ResourceLocation.fromNamespaceAndPath("sporeadd", "textures/entity/kommandant/eyes_base3.png");
@@ -102,6 +102,11 @@ public class KommandantEyeLayer extends RenderLayer<AbstractClientPlayer, Player
             case 4 -> ResourceLocation.fromNamespaceAndPath("sporeadd", "textures/entity/kommandant/eyes_glow4.png");
             default -> ResourceLocation.fromNamespaceAndPath("sporeadd", "textures/entity/kommandant/eyes_glow.png");
         };
+    }
+
+    /** The glow this player's eyes of that pattern have: their subclass's colour (used by the eye visualizer too). */
+    public static ResourceLocation glowTexture(int type, AbstractClientPlayer player) {
+        return getGlowTexture(type, isCaustic(player), isAbyssal(player), isGluttonous(player));
     }
 
     @Override

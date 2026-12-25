@@ -1209,5 +1209,16 @@
   "item.sporeadd.gluttonous_biomass_helmet": "Casque de biomasse gloutonne",
   "item.sporeadd.gluttonous_biomass_chestplate": "Plastron de biomasse gloutonne",
   "item.sporeadd.gluttonous_biomass_leggings": "Jambières de biomasse gloutonne",
-  "item.sporeadd.gluttonous_biomass_boots": "Bottes de biomasse gloutonne"
+  "item.sporeadd.gluttonous_biomass_boots": "Bottes de biomasse gloutonne",
+  "gui.sporeadd.eyes.title": "Yeux de Kommandant",
+  "gui.sporeadd.eyes.button": "Personnaliser les yeux",
+  "gui.sporeadd.eyes.base": "Base",
+  "gui.sporeadd.eyes.glow": "Lueur",
+  "gui.sporeadd.eyes.base_n": "Base %s",
+  "gui.sporeadd.eyes.glow_n": "Lueur %s",
+  "gui.sporeadd.eyes.view_face": "Vue : visage",
+  "gui.sporeadd.eyes.view_body": "Vue : corps",
+  "gui.sporeadd.eyes.helmet_shown": "Casque : oui",
+  "gui.sporeadd.eyes.helmet_hidden": "Casque : non",
+  "gui.sporeadd.eyes.drag": "Faites glisser l'avatar pour le tourner"
 }

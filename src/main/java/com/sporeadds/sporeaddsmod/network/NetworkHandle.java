@@ -60,6 +60,7 @@ public class NetworkHandle {
         reg(r, RequestLevelSyncPacket.class, RequestLevelSyncPacket::encode, RequestLevelSyncPacket::decode, RequestLevelSyncPacket::handle, Dir.BOTH);
         reg(r, StartRaidPacket.class, StartRaidPacket::toBytes, StartRaidPacket::new, StartRaidPacket::handle, Dir.BOTH);
         reg(r, SetInjectorModePacket.class, SetInjectorModePacket::encode, SetInjectorModePacket::decode, SetInjectorModePacket::handle, Dir.TO_SERVER);
+        reg(r, SetEyesPacket.class, SetEyesPacket::encode, SetEyesPacket::decode, SetEyesPacket::handle, Dir.TO_SERVER);
         reg(r, ActivateCamouflagePacket.class, ActivateCamouflagePacket::encode, ActivateCamouflagePacket::decode, ActivateCamouflagePacket::handle, Dir.BOTH);
         reg(r, SyncCamouflagePacket.class, SyncCamouflagePacket::encode, SyncCamouflagePacket::decode, SyncCamouflagePacket::handle, Dir.TO_CLIENT);
         reg(r, SyncCamouflageCooldownPacket.class, SyncCamouflageCooldownPacket::encode, SyncCamouflageCooldownPacket::decode, SyncCamouflageCooldownPacket::handle, Dir.TO_CLIENT);

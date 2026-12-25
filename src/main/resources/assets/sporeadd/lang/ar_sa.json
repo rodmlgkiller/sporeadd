@@ -1209,5 +1209,16 @@
   "item.sporeadd.gluttonous_biomass_helmet": "خوذة الكتلة الحيوية النهِمة",
   "item.sporeadd.gluttonous_biomass_chestplate": "درع صدر الكتلة الحيوية النهِمة",
   "item.sporeadd.gluttonous_biomass_leggings": "بنطال الكتلة الحيوية النهِمة",
-  "item.sporeadd.gluttonous_biomass_boots": "حذاء الكتلة الحيوية النهِمة"
+  "item.sporeadd.gluttonous_biomass_boots": "حذاء الكتلة الحيوية النهِمة",
+  "gui.sporeadd.eyes.title": "عيون القائد",
+  "gui.sporeadd.eyes.button": "تخصيص العيون",
+  "gui.sporeadd.eyes.base": "الأساس",
+  "gui.sporeadd.eyes.glow": "التوهج",
+  "gui.sporeadd.eyes.base_n": "الأساس %s",
+  "gui.sporeadd.eyes.glow_n": "التوهج %s",
+  "gui.sporeadd.eyes.view_face": "العرض: الوجه",
+  "gui.sporeadd.eyes.view_body": "العرض: الجسم",
+  "gui.sporeadd.eyes.helmet_shown": "الخوذة: ظاهرة",
+  "gui.sporeadd.eyes.helmet_hidden": "الخوذة: مخفية",
+  "gui.sporeadd.eyes.drag": "اسحب الصورة الرمزية لتدويرها"
 }
