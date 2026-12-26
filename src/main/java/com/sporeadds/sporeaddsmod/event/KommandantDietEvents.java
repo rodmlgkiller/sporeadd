@@ -112,7 +112,7 @@ public class KommandantDietEvents {
         registerManualFood(new ResourceLocation("spore", "shield_fragment"),
                 new ManualgluttonousFoodData(2, 1.0F, 0, 0, 0, 0, 2, 5));
 
-        registerManualFood(new ResourceLocation("spore", "wing"),
+        registerManualFood(new ResourceLocation("spore", "r_wing"),
                 new ManualgluttonousFoodData(2, 1.0F, 7, 14, 0, 0, 3, 11));
 
         registerManualFood(new ResourceLocation("spore", "tumor"),
@@ -124,7 +124,7 @@ public class KommandantDietEvents {
         registerManualFood(new ResourceLocation("spore", "calcified_tumor"),
                 new ManualgluttonousFoodData(2, 1.0F, 0, 1, 0, 0, 1, 2));
 
-        registerManualFood(new ResourceLocation("spore", "gluttonous_tumor"),
+        registerManualFood(new ResourceLocation("spore", "bile_tumor"),
                 new ManualgluttonousFoodData(2, 1.0F, 0, 0, 2, 4, 0, 0));
 
         registerManualFood(new ResourceLocation("spore", "reforged_biomass_t"),
@@ -209,7 +209,7 @@ public class KommandantDietEvents {
         registerManualFood(new ResourceLocation("spore", "eldritch_sushi"),
                 new ManualgluttonousFoodData(2, 1.0F, 2, 4, 3, 5, 1, 3));
 
-        registerManualFood(new ResourceLocation("spore", "spore_stuffed_abomination"),
+        registerManualFood(new ResourceLocation("spore", "stuffed_abomination"),
                 new ManualgluttonousFoodData(2, 1.0F, 3, 5, 2, 4, 1, 3));
 
         registerManualFood(new ResourceLocation("spore", "decayed_torso"),

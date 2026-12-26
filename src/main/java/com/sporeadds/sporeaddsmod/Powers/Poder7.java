@@ -79,7 +79,9 @@ public class Poder7 {
         }
 
         ResourceLocation targetId = target.getType().builtInRegistryHolder().key().location();
-        if (KommandantPowersConfig.isBlacklistedMount(targetId.toString())) {
+        // The Matriarch can never be ridden, whatever the configured blacklist says
+        if (target instanceof com.Harbinger.Spore.Sentities.Matriarch.Matriarch
+                || KommandantPowersConfig.isBlacklistedMount(targetId.toString())) {
             player.displayClientMessage(
                     Component.translatable("message.sporeadd.general.not_good_idea")
                             .withStyle(ChatFormatting.DARK_RED),

@@ -82,6 +82,7 @@ public final class ResearchPopupOverlay {
             case 2 -> ChatFormatting.GREEN;
             case 3 -> ChatFormatting.LIGHT_PURPLE;
             case 4 -> ChatFormatting.GOLD;
+            case 5 -> ChatFormatting.RED;
             default -> ChatFormatting.WHITE;
         };
     }

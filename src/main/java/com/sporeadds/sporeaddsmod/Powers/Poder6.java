@@ -82,6 +82,13 @@ public class Poder6 {
     }
 
     public static boolean activateResolved(ServerPlayer player, Entity target) {
+        // The Matriarch can never be force-mutated, whatever the subclass
+        if (target instanceof com.Harbinger.Spore.Sentities.Matriarch.Matriarch) {
+            player.displayClientMessage(Component.translatable("message.sporeadd.general.not_good_idea")
+                    .withStyle(ChatFormatting.DARK_RED), true);
+            return true;
+        }
+
         if (Poder6Variants.tryActivateVariant(player, target)) {
             return true;
         }

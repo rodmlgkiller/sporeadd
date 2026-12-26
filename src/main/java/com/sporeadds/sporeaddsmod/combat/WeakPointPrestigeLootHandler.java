@@ -25,6 +25,9 @@ public final class WeakPointPrestigeLootHandler {
     private WeakPointPrestigeLootHandler() {
     }
 
+    /** Set on a dying Matriarch whose kill earned the prestige loot; read when her corpse is filled. */
+    public static final String MATRIARCH_PRESTIGE_LOOT = "SporeAddsPrestigeLoot";
+
     @SubscribeEvent
     public static void onLivingDeath(LivingDeathEvent event) {
         LivingEntity target = event.getEntity();
@@ -76,6 +79,11 @@ public final class WeakPointPrestigeLootHandler {
 
         if (!PrestigeManager.isPrestigedByAnyScientist(serverLevel.getServer(), entityId)) {
             return;
+        }
+
+        // Her loot comes out of her corpse a minute later: remember now what this kill earned
+        if (target instanceof com.Harbinger.Spore.Sentities.Matriarch.Matriarch) {
+            target.getPersistentData().putBoolean(MATRIARCH_PRESTIGE_LOOT, true);
         }
 
         spawnPrestigeParticles(serverLevel, target);

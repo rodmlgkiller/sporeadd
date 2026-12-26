@@ -28,7 +28,7 @@ public final class ScientistConfig {
         PERCENT
     }
 
-    public static final int PRESTIGE_RARITIES = 4;
+    public static final int PRESTIGE_RARITIES = 5;
 
     // ---- research data ("Data" items dropped by the scalpel) ----
     public static ForgeConfigSpec.IntValue DATA_PER_HIT;
@@ -73,8 +73,8 @@ public final class ScientistConfig {
     // ---- research unit (scientist block) ----
     public static ForgeConfigSpec.IntValue RESEARCH_UNIT_TICKS_PER_BIOMASS;
 
-    private static final int[] DEFAULT_PRESTIGE_KILLS = {20, 10, 5, 2};
-    private static final int[] DEFAULT_PRESTIGE_DATA = {500, 250, 125, 50};
+    private static final int[] DEFAULT_PRESTIGE_KILLS = {20, 10, 5, 2, 1};
+    private static final int[] DEFAULT_PRESTIGE_DATA = {500, 250, 125, 50, 25};
 
     static void define(ForgeConfigSpec.Builder builder) {
         builder.push("scientist");
@@ -412,12 +412,12 @@ public final class ScientistConfig {
             );
         }
 
-        /** Kills needed to prestige an entity of that rarity (1-4); effectively unreachable for any other rarity. */
+        /** Kills needed to prestige an entity of that rarity (1-5); effectively unreachable for any other rarity. */
         public int prestigeKills(int rarity) {
             return rarity >= 1 && rarity <= prestigeKills.length ? prestigeKills[rarity - 1] : Integer.MAX_VALUE;
         }
 
-        /** Data needed to prestige an entity of that rarity (1-4); effectively unreachable for any other rarity. */
+        /** Data needed to prestige an entity of that rarity (1-5); effectively unreachable for any other rarity. */
         public int prestigeData(int rarity) {
             return rarity >= 1 && rarity <= prestigeData.length ? prestigeData[rarity - 1] : Integer.MAX_VALUE;
         }
