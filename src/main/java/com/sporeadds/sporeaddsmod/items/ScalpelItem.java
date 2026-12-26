@@ -12,6 +12,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -74,7 +75,29 @@ public class ScalpelItem extends Item {
         return TrackedEntities.ENTITY_IDS.contains(entityId);
     }
 
-    private static void spawnData(Level level, LivingEntity target, int amount, String sourceEntityId) {
+    private static final String MATRIARCH_SAMPLE_TAG = "SporeAddsMatriarchSample";
+    /** The pause between samples, the one other creatures get from their invulnerability frames. */
+    private static final int MATRIARCH_SAMPLE_COOLDOWN = 10;
+
+    /** A Scalpel swing at any part of the Matriarch (see MatriarchSampleHandler): the Data falls where it hit. */
+    public static void sampleMatriarch(ServerPlayer player, LivingEntity matriarch, Entity part) {
+        ItemStack stack = player.getMainHandItem();
+        int dataPerHit = ScientistConfig.dataPerHit();
+        if (!(stack.getItem() instanceof ScalpelItem) || !isScientist(player) || !matriarch.isAlive() || dataPerHit <= 0) {
+            return;
+        }
+        long now = player.level().getGameTime();
+        long since = now - player.getPersistentData().getLong(MATRIARCH_SAMPLE_TAG);
+        if (since >= 0 && since < MATRIARCH_SAMPLE_COOLDOWN) {
+            return;
+        }
+        player.getPersistentData().putLong(MATRIARCH_SAMPLE_TAG, now);
+        spawnData(player.level(), part, dataPerHit, BuiltInRegistries.ENTITY_TYPE.getKey(matriarch.getType()).toString());
+        playDataSound(player.level(), part);
+        stack.hurtAndBreak(1, player, net.minecraft.world.entity.EquipmentSlot.MAINHAND);
+    }
+
+    private static void spawnData(Level level, Entity target, int amount, String sourceEntityId) {
         if (level.isClientSide || amount <= 0) {
             return;
         }
@@ -134,7 +157,7 @@ public class ScalpelItem extends Item {
         return true;
     }
 
-    private static void playDataSound(Level level, LivingEntity target) {
+    private static void playDataSound(Level level, Entity target) {
         net.minecraft.sounds.SoundEvent sound = BuiltInRegistries.SOUND_EVENT.get(
                 net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("spore", "reaver_reave")
         );

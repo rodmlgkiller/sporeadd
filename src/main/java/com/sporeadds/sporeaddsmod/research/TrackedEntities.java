@@ -91,7 +91,8 @@ public final class TrackedEntities {
                 new Entry("spore:kraken", 4),
                 new Entry("spore:leviathan", 4),
                 new Entry("spore:hindenburg", 4),
-                new Entry("spore:verfall", 4)
+                new Entry("spore:verfall", 4),
+                new Entry("spore:matriarch", 5)
 
         ));
         raw.add(new Entry(KOMMANDANT_PLAYER_ID, 4));
@@ -124,7 +125,7 @@ public final class TrackedEntities {
     }
 
     public static ResourceLocation getPageTexture(int rarity) {
-        int clamped = Math.max(1, Math.min(4, rarity));
+        int clamped = Math.max(1, Math.min(5, rarity));
         return ResourceLocation.fromNamespaceAndPath("sporeadd", "textures/gui/page" + clamped + ".png");
     }
 

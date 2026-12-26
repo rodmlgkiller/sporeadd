@@ -5,7 +5,7 @@ separate git worktree so both versions can be updated side by side.
 
 ## Status
 
-* Compiles cleanly against NeoForge 21.1.252, Spore 2.2.0j (NeoForge 1.21.1 build) and Pehkui 3.8.3.
+* Compiles cleanly against NeoForge 21.1.252, Spore 2.2.1a (NeoForge 1.21.1 build) and Pehkui 3.8.3.
 * Verified by running the dev **dedicated server** (mod loads, every registry, mixin and event subscriber resolves, world
   starts) and the dev **client** up to the main menu (all client mixins apply, resources reload).
 * **Not played through yet.** Gameplay, GUIs, rendering and the abilities still need an in-game pass.

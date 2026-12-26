@@ -57,7 +57,7 @@ public class FreezerBlockEntity extends BlockEntity {
             ResourceLocation.fromNamespaceAndPath("spore", "growths_big"),
             ResourceLocation.fromNamespaceAndPath("spore", "growths_small"),
             ResourceLocation.fromNamespaceAndPath("spore", "rotten_bush"),
-            ResourceLocation.fromNamespaceAndPath("spore", "bloomfung")
+            ResourceLocation.fromNamespaceAndPath("spore", "blomfung")
     );
 
     private static final List<ResourceLocation> WALL_FOLIAGE_OPTIONS = Arrays.asList(

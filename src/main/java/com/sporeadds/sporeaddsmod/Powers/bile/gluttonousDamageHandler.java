@@ -34,7 +34,7 @@ public class gluttonousDamageHandler {
 
     private static final ResourceLocation gluttonous_BULLET_ID = ResourceLocation.fromNamespaceAndPath("spore", "bile_bullet");
     private static final ResourceLocation VARIANT_VOMIT_ID = ResourceLocation.fromNamespaceAndPath("sporeadd", "variant_vomit");
-    private static final ResourceLocation gluttonousD_EFFECT_ID = ResourceLocation.fromNamespaceAndPath("spore", "gluttonousd");
+    private static final ResourceLocation gluttonousD_EFFECT_ID = ResourceLocation.fromNamespaceAndPath("spore", "biled");
     private static final ResourceLocation SEASONED_EFFECT_ID = ResourceLocation.fromNamespaceAndPath("sporeadd", "seasoned");
     public static final String RECENT_gluttonous_HIT_TAG = "sporeadd_recent_gluttonous_hit";
     public static final String RECENT_gluttonous_BONE_HIT_TAG = "sporeadd_recent_gluttonous_bone_hit";

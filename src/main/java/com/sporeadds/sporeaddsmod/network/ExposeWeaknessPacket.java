@@ -144,11 +144,17 @@ public class ExposeWeaknessPacket {
                         continue;
                     }
 
-                    entity.addEffect(new MobEffectInstance(
+                    MobEffectInstance exposed = new MobEffectInstance(
                             effects.EXPOSED_WEAKNESS,
                             effectDurationTicks,
                             0
-                    ));
+                    );
+                    // The Matriarch refuses every effect; this one is only the mark her weak points hang from
+                    if (entity instanceof com.Harbinger.Spore.Sentities.Matriarch.Matriarch) {
+                        entity.forceAddEffect(exposed, player);
+                    } else {
+                        entity.addEffect(exposed);
+                    }
 
                     int aggregatedValue = isTargetKommandantPlayer
                             ? computePlayerAggregatedValue(player.server)

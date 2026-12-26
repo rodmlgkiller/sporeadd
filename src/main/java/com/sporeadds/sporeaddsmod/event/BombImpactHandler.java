@@ -1,5 +1,6 @@
 package com.sporeadds.sporeaddsmod.event;
 
+import com.sporeadds.sporeaddsmod.util.BombRadius;
 import net.minecraft.core.Holder;
 
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -28,7 +29,7 @@ public class BombImpactHandler {
 
             // Interceptamos Fuego (1) y Ácido (3)
             if (bombType == 1 || bombType == 3) {
-                int radius = bomb.getExplosion();
+                int radius = BombRadius.of(bomb);
                 float dmg = bomb.getDamage();
                 Vec3 hitLocation = event.getRayTraceResult().getLocation();
 

@@ -115,7 +115,7 @@ public class KommandantDietEvents {
         registerManualFood(ResourceLocation.fromNamespaceAndPath("spore", "shield_fragment"),
                 new ManualgluttonousFoodData(2, 1.0F, 0, 0, 0, 0, 2, 5));
 
-        registerManualFood(ResourceLocation.fromNamespaceAndPath("spore", "wing"),
+        registerManualFood(ResourceLocation.fromNamespaceAndPath("spore", "r_wing"),
                 new ManualgluttonousFoodData(2, 1.0F, 7, 14, 0, 0, 3, 11));
 
         registerManualFood(ResourceLocation.fromNamespaceAndPath("spore", "tumor"),
@@ -127,7 +127,7 @@ public class KommandantDietEvents {
         registerManualFood(ResourceLocation.fromNamespaceAndPath("spore", "calcified_tumor"),
                 new ManualgluttonousFoodData(2, 1.0F, 0, 1, 0, 0, 1, 2));
 
-        registerManualFood(ResourceLocation.fromNamespaceAndPath("spore", "gluttonous_tumor"),
+        registerManualFood(ResourceLocation.fromNamespaceAndPath("spore", "bile_tumor"),
                 new ManualgluttonousFoodData(2, 1.0F, 0, 0, 2, 4, 0, 0));
 
         registerManualFood(ResourceLocation.fromNamespaceAndPath("spore", "reforged_biomass_t"),
@@ -212,7 +212,7 @@ public class KommandantDietEvents {
         registerManualFood(ResourceLocation.fromNamespaceAndPath("spore", "eldritch_sushi"),
                 new ManualgluttonousFoodData(2, 1.0F, 2, 4, 3, 5, 1, 3));
 
-        registerManualFood(ResourceLocation.fromNamespaceAndPath("spore", "spore_stuffed_abomination"),
+        registerManualFood(ResourceLocation.fromNamespaceAndPath("spore", "stuffed_abomination"),
                 new ManualgluttonousFoodData(2, 1.0F, 3, 5, 2, 4, 1, 3));
 
         registerManualFood(ResourceLocation.fromNamespaceAndPath("spore", "decayed_torso"),

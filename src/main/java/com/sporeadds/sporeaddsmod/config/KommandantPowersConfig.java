@@ -737,9 +737,9 @@ public final class KommandantPowersConfig {
                 .comment("Resistance level minus 1 of tier 2 (2 = Resistance III). Default 2.")
                 .defineInRange("resistance_tier2_amplifier", 2, 0, 4);
         MOUNT_FLYING_MOBS = builder
-                .comment("Mounts that fly (Spacebar ascends, Ctrl descends). Default: spore:busser, spore:hindenburg, spore:gargoyle, spore:verfalldrachen.")
+                .comment("Mounts that fly (Spacebar ascends, Ctrl descends). Default: spore:busser, spore:hindenburg, spore:gargoyle, spore:verfall.")
                 .defineListAllowEmpty(List.of("flying_mobs"), () -> List.of(
-                        "spore:busser", "spore:hindenburg", "spore:gargoyle", "spore:verfalldrachen"
+                        "spore:busser", "spore:hindenburg", "spore:gargoyle", "spore:verfall"
                 ), () -> "", o -> o instanceof String s && ID_SYNTAX.matcher(s.trim()).matches());
         MOUNT_AQUATIC_MOBS = builder
                 .comment("Mounts that swim (faster and free vertical movement in water). Default: spore:inf_drowned, spore:bloater, spore:naiad, spore:leviathan, spore:kraken.")

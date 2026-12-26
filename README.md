@@ -25,7 +25,7 @@ An in-game **Training Book** describes every class in detail, and most systems a
 | Mod | Version | Notes |
 |-----|---------|-------|
 | NeoForge | 21.1.212+ (Minecraft 1.21.1) | required |
-| Spore | 2.2.0j (NeoForge 1.21.1 build) | required |
+| Spore | 2.2.1a (NeoForge 1.21.1 build) | required |
 | Pehkui | 3.8.3 (NeoForge 1.21) | required |
 | JEI | 19.57+ | optional |
 
@@ -59,7 +59,7 @@ Requires **JDK 21**.
 
 1. Clone the repository.
 2. Create a `libs/` folder in the project root and put these jars in it. They are not included in the repository because they belong to their authors (and Spore alone is over GitHub's file size limit):
-   - `spore_1.21.1_2.2.0j_neo.jar`
+   - `spore_1.21.1_2.2.1a_neforge.jar`
    - `Pehkui-3.8.3+1.21-neoforge.jar`
    - `jei-1.21.1-neoforge-19.57.0.450.jar` (optional, only needed to compile the JEI plugin)
 3. Build:

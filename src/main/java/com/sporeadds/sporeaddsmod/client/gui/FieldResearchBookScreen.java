@@ -4,6 +4,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.Harbinger.Spore.Sentities.Matriarch.Matriarch;
 import com.sporeadds.sporeaddsmod.client.FieldResearchClientData;
 import com.sporeadds.sporeaddsmod.config.ScientistConfig;
 import com.sporeadds.sporeaddsmod.research.TrackedEntities;
@@ -27,11 +28,15 @@ public class FieldResearchBookScreen extends Screen {
 
     private static final double TARGET_GUI_SCALE = 4.0D;
     private static final int UNLOCKED_NAME_COLOR = 0x8B0000;
+    // Page 5 is dark red: the usual dark text cannot be read on it
+    private static final int DARK_PAGE_NAME_COLOR = 0xFFE3D6;
+    private static final int DARK_PAGE_COUNT_COLOR = 0xE0C0B4;
     private static final int WEAK_POINT_SPRITE_SIZE = 8;
 
     private static class EntryCache {
         String id;
         LivingEntity entity;
+        MatriarchBookPreview matriarchPreview;
     }
 
     private final List<EntryCache> entries = new ArrayList<>();
@@ -289,18 +294,26 @@ public class FieldResearchBookScreen extends Screen {
                 RenderSystem.setShaderColor(0.0F, 0.0F, 0.0F, 1.0F);
             }
 
-            int baseScale = entry.entity.getBbHeight() > 2.0f ? 12 : 20;
-            int finalScale = TrackedEntities.isHalfScaleRender(entry.id) ? baseScale / 2 : baseScale;
+            if (entry.entity instanceof Matriarch matriarch) {
+                // Far too big, and in too many pieces, for the sizes below: all of her is fitted above her name
+                if (entry.matriarchPreview == null) {
+                    entry.matriarchPreview = new MatriarchBookPreview(matriarch);
+                }
+                entry.matriarchPreview.render(graphics, x + 9, y + 9, width - 18, 93, mouseX);
+            } else {
+                int baseScale = entry.entity.getBbHeight() > 2.0f ? 12 : 20;
+                int finalScale = TrackedEntities.isHalfScaleRender(entry.id) ? baseScale / 2 : baseScale;
 
-            com.sporeadds.sporeaddsmod.util.EntityPreview.renderFollowsMouse(
-                    graphics,
-                    renderCenterX,
-                    renderCenterY,
-                    finalScale,
-                    renderCenterX - mouseX,
-                    renderCenterY - mouseY,
-                    entry.entity
-            );
+                com.sporeadds.sporeaddsmod.util.EntityPreview.renderFollowsMouse(
+                        graphics,
+                        renderCenterX,
+                        renderCenterY,
+                        finalScale,
+                        renderCenterX - mouseX,
+                        renderCenterY - mouseY,
+                        entry.entity
+                );
+            }
 
             if (!hasKilled) {
                 RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
@@ -319,13 +332,14 @@ public class FieldResearchBookScreen extends Screen {
             nameText = Component.literal("???");
         }
 
-        int nameColor = hasKilled ? UNLOCKED_NAME_COLOR : 0x000000;
+        boolean darkPage = TrackedEntities.getRarity(entry.id) >= 5;
+        int nameColor = hasKilled ? (darkPage ? DARK_PAGE_NAME_COLOR : UNLOCKED_NAME_COLOR) : 0x000000;
         graphics.drawCenteredString(this.font, nameText, renderCenterX, y + 105, nameColor);
 
         if (hasKilled) {
             int killCount = FieldResearchClientData.getKillCount(entry.id);
             Component countText = Component.translatable("gui.sporeadds.field_research.kill_count", killCount);
-            graphics.drawCenteredString(this.font, countText, renderCenterX, y + 117, 0x555555);
+            graphics.drawCenteredString(this.font, countText, renderCenterX, y + 117, darkPage ? DARK_PAGE_COUNT_COLOR : 0x555555);
 
             int dataAmount = FieldResearchClientData.getDataAmount(entry.id);
             Component dataText = Component.translatable("gui.sporeadds.field_research.data_amount", dataAmount);

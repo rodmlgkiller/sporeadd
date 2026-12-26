@@ -5,6 +5,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import com.Harbinger.Spore.Sentities.Organoids.Verwa;
 import com.Harbinger.Spore.Sentities.Projectile.FleshBomb;
 import com.Harbinger.Spore.Sentities.VariantKeeper;
+import com.sporeadds.sporeaddsmod.util.BombRadius;
 import com.sporeadds.sporeaddsmod.config.SporeAddsConfig;
 import com.sporeadds.sporeaddsmod.spore.PlayerSporeProvider;
 import net.minecraft.core.BlockPos;
@@ -293,7 +294,7 @@ public class SpawnVervaPacket {
                     bomb.setOwner(player);
                     bomb.setBombType(Math.max(0, Math.min(msg.variant, 4)));
                     bomb.setDamage(actualDamage);
-                    bomb.setExplosion(actualRadius);
+                    BombRadius.set(bomb, actualRadius);
                     bomb.setCarrier(actualCarrier);
                     bomb.setTarget(target);
                     bomb.setDeltaMovement(Vec3.ZERO);
